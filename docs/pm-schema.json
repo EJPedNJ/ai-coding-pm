@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "database": "sqlite",
+  "description": "Initial schema proposal for the Kanban MVP with future multi-user support in mind.",
+  "entities": {
+    "users": {
+      "columns": [
+        "id TEXT PRIMARY KEY",
+        "username TEXT UNIQUE NOT NULL",
+        "password_hash TEXT NOT NULL",
+        "created_at TEXT NOT NULL"
+      ]
+    },
+    "boards": {
+      "columns": [
+        "id TEXT PRIMARY KEY",
+        "user_id TEXT NOT NULL",
+        "title TEXT NOT NULL",
+        "created_at TEXT NOT NULL",
+        "updated_at TEXT NOT NULL",
+        "FOREIGN KEY(user_id) REFERENCES users(id)"
+      ]
+    },
+    "columns": {
+      "columns": [
+        "id TEXT PRIMARY KEY",
+        "board_id TEXT NOT NULL",
+        "title TEXT NOT NULL",
+        "position INTEGER NOT NULL",
+        "created_at TEXT NOT NULL",
+        "FOREIGN KEY(board_id) REFERENCES boards(id)"
+      ]
+    },
+    "cards": {
+      "columns": [
+        "id TEXT PRIMARY KEY",
+        "board_id TEXT NOT NULL",
+        "column_id TEXT NOT NULL",
+        "title TEXT NOT NULL",
+        "details TEXT",
+        "position INTEGER NOT NULL",
+        "created_at TEXT NOT NULL",
+        "updated_at TEXT NOT NULL",
+        "FOREIGN KEY(board_id) REFERENCES boards(id)",
+        "FOREIGN KEY(column_id) REFERENCES columns(id)"
+      ]
+    },
+    "chat_messages": {
+      "columns": [
+        "id TEXT PRIMARY KEY",
+        "user_id TEXT NOT NULL",
+        "board_id TEXT NOT NULL",
+        "role TEXT NOT NULL",
+        "content TEXT NOT NULL",
+        "created_at TEXT NOT NULL",
+        "FOREIGN KEY(user_id) REFERENCES users(id)",
+        "FOREIGN KEY(board_id) REFERENCES boards(id)"
+      ]
+    }
+  },
+  "relationships": [
+    "One user may have one board in the MVP.",
+    "One board may have many columns.",
+    "One board may have many cards.",
+    "One board may have many chat_messages."
+  ],
+  "implementation_notes": [
+    "The MVP will use a single board per user.",
+    "The auth flow will be lightweight and session-based for now.",
+    "Card order will be stored by position and updated when the board changes."
+  ]
+}
